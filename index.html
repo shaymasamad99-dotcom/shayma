@@ -2092,7 +2092,13 @@ const weekKey = () => ymd(dateOfDay(0));
 const weekSig = () => gymDays().join(",") + "|" + profile.swim.slice().sort().join(",") + "|" + (profile.combo || []).slice().sort().join(",");
 function defaultAssign() { const a = Array(7).fill(null); gymDays().forEach((d, k) => { a[d] = k; }); return a; }
 let wk = store.get("tamrini.week", null);
-function freshWeek() { wk = { start: weekKey(), sig: weekSig(), assign: defaultAssign() }; store.set("tamrini.week", wk); }
+function freshWeek() {
+  const old = wk, prevKey = ymd(dateOfDay(0, -1));
+  wk = { start: weekKey(), sig: weekSig(), assign: defaultAssign() };
+  // أسبوع جديد: التمارين اللي ما انعملت آخر الأسبوع الماضي بتنتقل لهالأسبوع (بنفس الترتيب)
+  if (old && old.start === prevKey && old.sig === wk.sig && Array.isArray(old.assign)) wk.prev = { start: old.start, assign: old.assign.slice() };
+  store.set("tamrini.week", wk);
+}
 if (!profile.start) { profile.start = weekKey(); store.set("tamrini.profile", profile); }
 // التطوّر ماشي حسب الأيام اللي تمرّنتي فيها، مش حسب الروزنامة: كل ما تخلّصي أيام أسبوعك (مثلاً ٤) بيبلّش أسبوع تدريبي جديد
 const perWeek = () => Math.max(2, (profile.days || []).length || 3);
@@ -3027,6 +3033,27 @@ function dayBlocks(warm, rowsHtml, nItems, cool) {
     <div class="blk">${blockH(L("٢ · التمرين", "2 · Workout"), `${nItems} ${L("تمارين", "exercises")}`)}<div class="list">${rowsHtml}</div></div>
     <div class="blk">${blockH(L("٣ · تمطيط", "3 · Stretch"), `${Math.max(1, Math.round(moveSec(cool) / 60))} ${L("د", "min")}`)}<div class="list">${cool.map(moveRow).join("")}</div></div>`;
 }
+// يوم ما تمرّنتي فيه = يوم راحة، والتمرين بيتأجّل لليوم اللي بعدو (والباقي بيزحّل وراه بنفس الترتيب)
+const trainedOn = (dk) => hist.some(h => h.d === dk && h.rows && h.rows.length) || Object.values(log[dk] || {}).some(e => e && e.done);
+function carryMissed() {
+  if (!wk || !Array.isArray(wk.assign)) return false;
+  const t = todayIdx, missed = [];
+  if (wk.prev) {
+    const p0 = parseD(wk.prev.start);
+    wk.prev.assign.forEach((k, i) => { if (k == null) return; const d = new Date(p0); d.setDate(d.getDate() + i); if (d < TODAY && !trainedOn(ymd(d))) missed.push(k); });
+    delete wk.prev;
+  }
+  for (let i = 0; i < t; i++) if (wk.assign[i] != null && !trainedOn(ymd(dateOfDay(i)))) { missed.push(wk.assign[i]); wk.assign[i] = null; }
+  if (!missed.length) { saveWk(); return false; }
+  const slots = [], fut = [];
+  for (let i = t; i < 7; i++) if (wk.assign[i] != null && !trainedOn(ymd(dateOfDay(i)))) { slots.push(i); fut.push(wk.assign[i]); wk.assign[i] = null; }
+  const queue = [...missed, ...fut];
+  if (!slots.includes(t) && !isSwimDay(t) && !trainedOn(ymd(TODAY)) && wk.assign[t] == null) slots.push(t);
+  for (let i = t + 1; i < 7 && slots.length < queue.length; i++) if (!slots.includes(i) && !isSwimDay(i) && wk.assign[i] == null && !trainedOn(ymd(dateOfDay(i)))) slots.push(i);
+  slots.sort((a, b) => a - b);
+  slots.forEach((d, n) => { if (n < queue.length) wk.assign[d] = queue[n]; });
+  saveWk(); return true;
+}
 const hadWorkout = (i) => hist.some(h => h.d === ymd(dateOfDay(i)) && h.rows && h.rows.length && h.full !== false);   // تمرين مكتمل بس
 function dayStatus(i) {
   const day = buildDay(i);
@@ -3755,6 +3782,7 @@ let renderJump = false;      // بتصير true لمّا نحنا بدنا نط�
 const _scrollTo = window.scrollTo.bind(window); window.scrollTo = (...a) => { if (a[0] === 0 && a[1] === 0) renderJump = true; _scrollTo(...a); };
 function render() { try { renderInner(); } catch (err) { console.error(err); showFixBar(); } }
 function renderInner() {
+  try { if (carryMissed() && !planMsg) planMsg = L("📅 التمرين اللي ما عملتيه انتقل لليوم، واليوم اللي فات صار يوم راحة.", "📅 The workout you missed moved to today; the missed day is now a rest day."); } catch (e) {}
   gender = "f";                       // التطبيق للبنات بس
   hideTip();
   if (typeof renderSheet === "function" && sheet) setTimeout(renderSheet, 0);
