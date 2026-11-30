@@ -567,7 +567,7 @@ body.playing { overflow: hidden; }
 .pl-ring span { color: var(--muted); font-size: .85rem; max-width: 150px; }
 .pl-next { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; text-align: start; width: 100%; max-width: 380px; }
 .pl-next span { display: flex; flex-direction: column; }
-.pl-actions { display: flex; flex-direction: column; gap: 10px; position: sticky; bottom: 0; z-index: 1; margin-inline: -16px; padding: 12px 16px calc(4px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--bg) 75%, transparent); }
+.pl-actions { display: flex; flex-direction: column; gap: 10px; position: relative; bottom: 0; z-index: 1; margin-inline: -16px; padding: 12px 16px calc(4px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--bg) 75%, transparent); }
 .pl-row { display: flex; gap: 10px; }
 .ghost.wide { flex: 1; justify-content: center; min-height: 50px; font-weight: 600; }
 .pl-end .tiles { width: 100%; text-align: start; }
@@ -3778,6 +3778,12 @@ function renderMe() {
 
 let lastTab = null, navStack = [];
 // شبكة أمان: إذا صار خطأ ووقفت الصفحة، منطلّع زر يرجّعها بدل ما تعلق
+document.addEventListener("error", (ev) => { const v = ev.target; if (!v || v.tagName !== "VIDEO" || !v.dataset.vid) return; try {
+  const id = v.dataset.vid, src = v.getAttribute("src") || "";
+  if (!/^https?:/.test(src)) { const h = "https://shushy-fit.pages.dev/"; v.setAttribute("poster", h + (v.getAttribute("poster") || "")); v.src = h + src; v.load(); v.play && v.play().catch(() => {}); return; }
+  const a = typeof artOf === "function" && artOf(id); const im = document.createElement("img"); im.className = v.className.replace("art-vid", "art-st"); im.alt = ""; im.style.cssText = "width:100%;height:100%;object-fit:cover";
+  im.src = TH.has(id) ? `a/th-${id}.webp` : a ? `${a}-1.webp` : "https://shushy-fit.pages.dev/v/c-" + id + ".jpg"; v.replaceWith(im);
+} catch {} }, true);
 window.addEventListener("error", (ev) => { try { if (!$app.innerHTML.trim() || /render|innerHTML/.test(String(ev.message))) showFixBar(); } catch {} });
 window.addEventListener("unhandledrejection", () => {});
 function showFixBar() {
@@ -5603,7 +5609,7 @@ const VNEW = new Set(["legraise", "m-cablecrunch", "bicycle", "rev-crunch", "db-
 // فيديوهات حركتها غلط: مخبّاية لحد ما ينعمل فيديو جديد مظبوط (بتطلع صورة العضلة والخطوات المكتوبة)
 const FIXV = new Set(["m-kickback", "m-preacher", "bench-dips", "db-reardelt", "m-captain", "m-abcrunch"]);
 const cvidOf = (id) => gender !== "m" && !FIXV.has(id) && CVID.has(id) ? `${VNEW.has(CVA[id] || id) ? "" : MEDIA}v/c-${CVA[id] || id}` : null;
-const cvidTag = (id, cls = "") => `<video class="clip art-vid ${cls}" src="${cvidOf(id)}.mp4" poster="${cvidOf(id)}.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>`;
+const cvidTag = (id, cls = "") => `<video class="clip art-vid ${cls}" data-vid="${id}" src="${cvidOf(id)}.mp4" poster="${cvidOf(id)}.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>`;
 const artOf = (id) => gender !== "m" && !FIXV.has(id) && ART[id] ? `a/${ART[id]}` : null;
 const ART3 = new Set(["bw-squat", "db-lunge", "goblet", "glute-bridge", "pushup", "db-stepup", "db-curl", "db-lateral", "db-kickback", "db-bench"]);   // تمارين إلها ٣ وضعيات: ١ → ٢ → ٣ → ٢ → ١
 const artTag = (id, cls = "") => ART3.has(ART[id]) ? `<span class="art three ${cls}" aria-hidden="true"><img src="${artOf(id)}-1.webp" alt="" loading="lazy"><img class="f2" src="${artOf(id)}-2.webp" alt="" loading="lazy"><img class="f3" src="${artOf(id)}-3.webp" alt="" loading="lazy"></span>`
