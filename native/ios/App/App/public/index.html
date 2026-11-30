@@ -506,8 +506,8 @@ button.cal-d { border: 0; padding: 0; font: inherit; cursor: pointer; }
 .actform .save:disabled { opacity: .45; cursor: default; }
 .act-fuel { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 18px; background: linear-gradient(135deg, rgb(91 143 185 / .2), var(--surface)); border: 1px solid rgb(91 143 185 / .6); }
 .act-fuel p { margin: 0; font-size: .86rem; line-height: 1.6; } .act-fuel p span { font-weight: 800; color: var(--accent); } .act-fuel small { color: var(--muted); font-size: .78rem; }
-.tc-addact { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 0; padding: 10px; border-radius: 16px; border: 1.5px dashed rgb(255 179 211 / .6); background: rgb(255 255 255 / .06); color: #FBEAF2; font-weight: 700; cursor: pointer; }
-.tc-addact b { font-size: 1.2rem; color: #FFB3C7; } .tc-addact small { color: #F7B6D3; font-weight: 500; font-size: .78rem; }
+.tc-addact { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 0; padding: 10px; border-radius: 16px; border: 1.5px dashed rgb(224 122 144 / .55); background: rgb(255 255 255 / .7); color: var(--accent); font-weight: 700; cursor: pointer; }
+.tc-addact b { font-size: 1.2rem; color: var(--accent); } .tc-addact small { color: var(--muted); font-weight: 500; font-size: .78rem; }
 .pill.act.swim { background: linear-gradient(135deg, #6EC6FF, #2F80D0); color: #fff; }
 .tc-swap { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 4px 0 0; padding: 10px 12px; border-radius: 14px; border: 1px dashed rgb(255 179 211 / .6); background: rgb(255 255 255 / .06); color: #FBEAF2; text-align: start; cursor: pointer; }
 .tc-swap b { font-size: .92rem; } .tc-swap small { color: #F7B6D3; font-size: .8rem; }
@@ -527,6 +527,17 @@ button.cal-d { border: 0; padding: 0; font: inherit; cursor: pointer; }
   font-family: var(--display); font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .22); }
 .start small { font-family: var(--body); font-size: .82rem; font-weight: 500; opacity: .85; }
 .start.soft { background: var(--soft); color: var(--accent); }
+.start.done-cta { position: relative; overflow: hidden; justify-content: flex-start; gap: 12px; min-height: 64px; padding: 8px 10px; color: #fff;
+  background: linear-gradient(115deg, #F4A6B8 0%, #E07A90 50%, #C89BD8 100%); box-shadow: 0 10px 28px rgb(224 122 144 / .45), inset 0 1px 0 rgb(255 255 255 / .4); }
+.done-cta .dc-ic { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; background: rgb(255 255 255 / .28); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .5); animation: dcPop 2.4s ease-in-out infinite; }
+.done-cta .dc-t { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; text-align: start; }
+.done-cta .dc-t b { font-size: 1.05rem; } .done-cta .dc-t small { font-family: var(--body); font-size: .8rem; opacity: .92; }
+.done-cta .dc-sp { margin-inline-start: auto; padding-inline-end: 10px; font-size: 1.2rem; animation: dcTw 1.8s ease-in-out infinite; }
+.done-cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .35) 50%, transparent 70%); transform: translateX(-120%); animation: dcShine 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes dcShine { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes dcPop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08) rotate(-6deg); } }
+@keyframes dcTw { 0%, 100% { opacity: .5; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .done-cta::after, .done-cta .dc-ic, .done-cta .dc-sp { animation: none; } }
 .start:disabled { background: var(--line); color: var(--muted); box-shadow: none; }
 body.has-start .app { padding-bottom: calc(180px + env(safe-area-inset-bottom, 0px)); }
 
@@ -1437,7 +1448,7 @@ h1 { letter-spacing: -.01em; color: var(--accent-2); font-weight: 600; } h2 { fo
 .today-card { border-radius: 28px; }
 .today-card .eyebrow, .today-card .mchips span, .today-card .tc-did summary, .today-card .tc-did summary small,
 .today-card > p, .today-card .muted, .today-card .small, .today-card .extra-why, .today-card .extra-why b,
-.tc-addhint, .tc-nowhy, .tc-addact b, .tc-addact small, .tc-swap small, .tc-opt small, .tc-rmx, .today-card .linkbtn,
+.tc-addhint, .tc-nowhy, .tc-swap small, .tc-opt small, .tc-rmx, .today-card .linkbtn,
 .rcard:not(.restc) .eyebrow, .rcard:not(.restc) small, .tc-trophy, .tc-trophy::after { color: var(--heroink) !important; }
 .today-card h2, .rcard:not(.restc) .rc-t { color: var(--herotitle) !important; }
 .mchips span, .today-card .extra-why, .tc-did { background: var(--heroglass); border: 0; }
@@ -3412,7 +3423,7 @@ ${canLog ? `<button class="ci" data-plan="act" aria-expanded="${actOpen}"><b>�
     </section>`;
     const newAdd = day.items.some(it => it.added && !(entry(dStr, it.ex.id) || {}).done);
     if (selDay === todayIdx) html += `<div class="startbar">${all || (hadWorkout(selDay) && !newAdd)
-      ? `<button class="start soft" data-tab="prog">${L("✓ خلّصتي اليوم · شوفي تقدّمك", "✓ Done today · See progress")}</button>`
+      ? `<button class="start done-cta" data-tab="prog"><span class="dc-ic" aria-hidden="true">🏆</span><span class="dc-t"><b>${L("برافو! خلّصتي تمرين اليوم", "Bravo! Today's workout is done")}</b><small>${L("شوفي تقدّمك", "See your progress")} ‹</small></span><span class="dc-sp" aria-hidden="true">✨</span></button>`
       : canLog
         ? `<button class="start" data-start="plan">▶ ${nDone || newAdd ? L("كمّلي التمرين", "Continue workout") : L("ابدئي التمرين", "Start workout")}<small>${hadWorkout(selDay) && newAdd ? Math.max(5, 6 * day.items.filter(it => it.added && !(entry(dStr, it.ex.id) || {}).done).length) : est} ${L("د", "min")}</small></button>`
         : `<button class="start" disabled>${L(`بتبلّشي يوم ${DAYS[selDay]}`, `Starts on ${DAYS_EN[selDay]}`)}</button>`}</div>`;
@@ -5920,7 +5931,9 @@ if (ds.food) {
   if (ds.plan) {
     const p = ds.plan;
     if (p === "list") { listOpen = !listOpen; render(); return; }
-    if (p === "act") { actOpen = !actOpen; if (actOpen) actDraft = { ...actDraft, t: null }; render(); return; }
+    if (p === "act") { const b0 = e.target.closest("[data-plan]"), cls = b0 && b0.className, top0 = b0 ? b0.getBoundingClientRect().top : null; actOpen = !actOpen; if (actOpen) actDraft = { ...actDraft, t: null }; render();
+      const pin = () => { const b1 = top0 != null && cls && document.querySelector(`.${cls.split(" ")[0]}[data-plan="act"]`); if (b1) { const d = b1.getBoundingClientRect().top - top0; if (Math.abs(d) > 2) _scrollTo(0, window.scrollY + d); } };
+      pin(); requestAnimationFrame(pin); setTimeout(pin, 120); return; }
     if (p === "swimc") { const date = ymd(dateOfDay(selDay)); (acts[date] ||= []).push({ t: "swim", min: comboSwim() }); store.set("tamrini.acts", acts); planMsg = L(`برافو! سجّلنا سباحة ${comboSwim()} دقيقة.`, `Nice! Logged a ${comboSwim()} min swim.`); render(); return; }
     if (p === "swim") { actDraft = { t: "swim", min: swimMin(), shift: false }; actOpen = true; render(); return; }
     if (p === "post") {
