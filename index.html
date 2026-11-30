@@ -567,7 +567,7 @@ body.playing { overflow: hidden; }
 .pl-ring span { color: var(--muted); font-size: .85rem; max-width: 150px; }
 .pl-next { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; text-align: start; width: 100%; max-width: 380px; }
 .pl-next span { display: flex; flex-direction: column; }
-.pl-actions { display: flex; flex-direction: column; gap: 10px; position: relative; bottom: 0; z-index: 1; margin-inline: -16px; padding: 12px 16px calc(4px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--bg) 75%, transparent); }
+.pl-actions { display: flex; flex-direction: column; gap: 10px; position: sticky; bottom: 0; z-index: 1; margin-inline: -16px; padding: 12px 16px calc(4px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--bg) 75%, transparent); }
 .pl-row { display: flex; gap: 10px; }
 .ghost.wide { flex: 1; justify-content: center; min-height: 50px; font-weight: 600; }
 .pl-end .tiles { width: 100%; text-align: start; }
@@ -774,6 +774,10 @@ body.gated .tabs, body.gated .startbar { display: none; }
 /* رسمة الحركة والفيديو */
 .demo-c { position: relative; border-radius: 50%; background: var(--c); overflow: hidden; aspect-ratio: 1; width: 132px; flex: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .04); }
 .demo-c.big { width: min(260px, 66vw); }
+.pl-main .demo-c.big { width: min(260px, 62vw, 27svh); }
+.pl-main .pl-target b { font-size: 2.5rem; } .pl-main { gap: 10px; }
+@media (max-height: 720px) { .pl-main .demo-c.big { width: 22svh; } .pl-main .pl-target b { font-size: 2.1rem; } }
+.pl-more { display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 4px 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
 .demo-c .demo { width: 100%; height: 100%; display: block; }
 .art { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #CFE0F6; }
 .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -4681,13 +4685,13 @@ function plCtrl(kind) {
     : `<button class="pc-main${paused ? " paused" : ""}" data-pl="pause" aria-label="${paused ? L("كمّلي", "Resume") : L("وقفة", "Pause")}">${paused ? IC.play : IC.pause}</button>`;
   const nextAct = kind === "rest" ? "next" : kind === "hold" ? "set" : "nxt", nextOff = (kind === "reps" || kind === "timed") && last;
   const mainLbl = kind === "reps" ? L("خلّصت المجموعة", "Set done") : kind === "timed" ? L("ابدئي", "Start") : paused ? L("كمّلي", "Resume") : L("وقفة", "Pause");
-  return `<div class="pl-ctrl">
+  return `<div class="pl-actions"><div class="pl-ctrl">
       <button class="pc-side" data-pl="${nextAct}" ${nextOff ? "disabled" : ""} aria-label="${L("التالي", "Next")}">${CHEV("r")}<small>${kind === "rest" ? L("خلّصت الراحة", "End rest") : L("التالي", "Next")}</small></button>
       <div class="pc-mid">${center}${kind === "reps" ? `<small>${nC > 1 ? L(`خلّصت المجموعة ${ses.set} من ${nC}`, `Finish set ${ses.set} of ${nC}`) : mainLbl}</small>` : kind === "timed" ? `<small>${mainLbl}</small>` : ""}</div>
       <button class="pc-side" data-pl="back" ${ses.idx > 0 ? "" : "disabled"} aria-label="${L("السابق", "Previous")}">${CHEV("l")}<small>${L("السابق", "Back")}</small></button>
-    </div>
-    <div class="pc-sub">${kind === "rest" ? `<button type="button" data-pl="more">+15 ${L("ث", "s")}</button>` : `<button type="button" data-pl="swap" ${fin ? "disabled" : ""}><b>⇄</b> ${L("غيّري التمرين", "Swap exercise")}</button><button type="button" data-pl="skip" ${fin ? "disabled" : ""}>${L("تخطّي", "Skip")}</button>`}</div>
-    <button class="pl-finish" data-pl="finish">${L("✓ خلّصت التمرين", "✓ Finish workout")}</button>`;
+    </div></div>
+    <div class="pl-more"><div class="pc-sub">${kind === "rest" ? `<button type="button" data-pl="more">+15 ${L("ث", "s")}</button>` : `<button type="button" data-pl="swap" ${fin ? "disabled" : ""}><b>⇄</b> ${L("غيّري التمرين", "Swap exercise")}</button><button type="button" data-pl="skip" ${fin ? "disabled" : ""}>${L("تخطّي", "Skip")}</button>`}</div>
+    <button class="pl-finish" data-pl="finish">${L("✓ خلّصت التمرين", "✓ Finish workout")}</button></div>`;
 }
 function plNav() {
   const n = sesItems().length;
@@ -4700,7 +4704,7 @@ function plNav() {
       <button class="ghost wide" data-pl="nxt" ${last ? "disabled" : ""}>${L("التالي ‹", "Next ›")}</button>
     </div>
     <p class="small muted pl-hint">${L("«التالي» بيأجّلو لبعدين · «تخطّي» يعني ما بدّك تعمليه اليوم", "“Next” saves it for later · “Skip” means not today")}</p>
-    <button class="pl-finish" data-pl="finish">${L("✓ خلّصت التمرين", "✓ Finish workout")}</button>`;
+    <button class="pl-finish" data-pl="finish">${L("✓ خلّصت التمرين", "✓ Finish workout")}</button></div>`;
 }
 // بوضع التمرين (قبل وخلال الوقت): كيف الحركة + شو فايدتها
 function plHow(ex) {
@@ -4814,7 +4818,7 @@ function renderPlayInner() {
           ${bigRing(Math.min(1, left / tot), mmss(Math.ceil(left)), L("خدي نفس واشربي مي", "Breathe and sip some water"))}
           <div class="pl-next">${avatar(ex)}<span><b>${nextTxt}</b><small class="muted">${it.isTime ? `${mmss(hold)} ${L("ثبات", "hold")}` : `${rng(sesReps())} ${L("تكرار", "reps")}`}${uni ? L(" · لكل جهة", " · each side") : ""}</small></span></div>
         </div>
-        <div class="pl-actions">${plCtrl("rest")}</div>`;
+        ${plCtrl("rest")}`;
     } else if (ses.phase === "hold") {
       const left = Math.max(0, (ses.paused || (ses.until - Date.now())) / 1000);
       body = `<div class="pl-main">
@@ -4824,7 +4828,7 @@ function renderPlayInner() {
           ${upNext(items, n)}
           ${plHow(ex)}
         </div>
-        <div class="pl-actions">${plCtrl("hold")}</div>`;
+        ${plCtrl("hold")}`;
     } else {
       body = `<div class="pl-main">
           ${demoCircle(ex, "big")}
@@ -4836,7 +4840,7 @@ function renderPlayInner() {
           ${plWeight(ex)}
           ${plHow(ex)}
         </div>
-        <div class="pl-actions">${plCtrl(it.isTime ? "timed" : "reps")}</div>`;
+        ${plCtrl(it.isTime ? "timed" : "reps")}`;
     }
   }
   if (ses.swap && ses.phase !== "done" && ses.phase !== "check" && items[ses.idx]) {
