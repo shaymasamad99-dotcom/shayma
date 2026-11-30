@@ -1407,6 +1407,13 @@ body.gated:has(.intro) { background: linear-gradient(180deg, #FDF1F3 0%, #FBE2E8
 .fixv-ph .fx-ic { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; display: block; box-shadow: 0 0 0 3px #fff; position: relative; }
 .fixv-ph .fx-ic .refimg { position: absolute; inset: 0; }
 .fixv-ph b { font-size: .85rem; } .fixv-ph small { font-size: .72rem; opacity: .75; }
+
+.macro-card { border-radius: 24px; padding: 14px; background: rgb(255 255 255 / .7); box-shadow: 0 0 0 1px rgb(255 255 255 / .9) inset, 0 8px 22px rgb(160 90 100 / .09); display: flex; flex-direction: column; gap: 10px; margin: 12px 0 0; }
+.mc-h { display: flex; flex-direction: column; gap: 2px; } .mc-h b { color: #6E2A3F; } .mc-h small { color: var(--muted); font-size: .8rem; }
+.mc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.mc-grid div { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 10px 2px; border-radius: 16px; }
+.mc-grid em { font-style: normal; font-size: 1.1rem; } .mc-grid b { font-size: 1.15rem; font-weight: 800; color: #5E2A3A; font-variant-numeric: lining-nums; } .mc-grid b small { font-size: .7rem; font-weight: 600; color: var(--muted); } .mc-grid span { font-size: .72rem; color: var(--muted); }
+.mc-grid .m1 { background: #FDE8EE; } .mc-grid .m2 { background: #F8EEDF; } .mc-grid .m3 { background: #EEEAFB; } .mc-grid .m4 { background: #E6F4EE; }
 /* Theme: blush (2026-11) */
 /* Cycle section keeps its original colours */
 .card.cyc-card { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
@@ -2686,7 +2693,7 @@ function renderFood() {
       ${ringStat(pg, pgoal, L("غ", "g"), L("بروتين", "Protein"), "🥚")}
       ${ringStat(tot.k, kg, L("سعرة", "kcal"), L("سعرات", "Calories"), "🔥")}
     </section>
-    <div class="macro-line"><span>🍞 ${L("نشويات", "Carbs")} <b>${tot.c}</b> ${L("غ", "g")}</span><span>🥑 ${L("دهون", "Fat")} <b>${tot.f}</b> ${L("غ", "g")}</span><span>🎯 ${L(profile.dir === "lose" ? "هدف: نزول" : profile.dir === "gain" ? "هدف: زيادة" : "هدف: ثبات", profile.dir === "lose" ? "Goal: lose" : profile.dir === "gain" ? "Goal: gain" : "Goal: maintain")}</span></div>
+    <div class="macro-line"><span>🍞 ${L("نشويات", "Carbs")} <b>${tot.c}</b> / ${macros().c} ${L("غ", "g")}</span><span>🥑 ${L("دهون", "Fat")} <b>${tot.f}</b> / ${macros().f} ${L("غ", "g")}</span><span>🎯 ${L(profile.dir === "lose" ? "هدف: نزول" : profile.dir === "gain" ? "هدف: زيادة" : "هدف: ثبات", profile.dir === "lose" ? "Goal: lose" : profile.dir === "gain" ? "Goal: gain" : "Goal: maintain")}</span></div>
     <div class="food-btns">
       <div class="fstep"><button data-food="w:250">+ ${L("كباية مي", "Glass of water")}</button><button class="mn" data-food="w:-250" aria-label="${L("نقّصي كباية مي", "Minus a glass")}">−</button></div>
       <div class="fstep"><button data-food="p:20">+ 20 ${L("غ بروتين", "g protein")}</button><button class="mn" data-food="p:-20" aria-label="${L("نقّصي ٢٠ غ بروتين", "Minus 20 g protein")}">−</button></div>
@@ -3713,6 +3720,7 @@ function renderMe() {
           <div class="t4"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.5 3.5 9.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8.5 1.9c0 6.2-8.5 11.2-8.5 11.2z"/><path d="M5.5 12h3l1.5-2.5 2 5 1.5-3h5"/></svg><b>${bmiInfo() ? bmiInfo().b : "–"}</b><span>${bmiInfo() ? L(`مؤشر الكتلة · ${bmiInfo().c}`, `BMI · ${bmiInfo().c}`) : L("زيدي طولك", "Add height")}</span></div>
           <div class="t5 wide"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 16.5l9-9M5 14l5 5M3.2 15.8l5 5M14 5l5 5M15.8 3.2l5 5"/></svg><b>${eqOptN(profile.eq)}</b><span>${L("المعدات", "Equipment")}</span></div>
         </div>
+        ${macroCard()}
         <button class="acct-edit" data-me-edit="1"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/></svg><span>${L("عدّلي بياناتي وهدفي", "Edit my details & goal")}</span><i aria-hidden="true">${L("‹", "›")}</i></button>
       </section>
       <button class="slink" data-tab="sched"><span class="sl-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17.5h6"/></svg></span><span class="sinfo"><b>${L("جدولي", "My schedule")}</b><small>${L("أيامك وتمارين كل يوم بالترتيب", "Your days and each day's exercises in order")}</small></span><span class="chev" aria-hidden="true">‹</span></button>
@@ -3739,6 +3747,7 @@ function renderMe() {
     </div>
     <div class="field"><span class="lbl">${L("١. شو بدّك بوزنك؟", "1. What about your weight?")}</span>
       <div class="opts three">${DIRS.map(([k, ar, en, sub]) => `<button type="button" class="opt" data-fdir="${k}" aria-pressed="${d.dir === k}"><b>${L(ar, en)}</b><small>${L(sub, k === "lose" ? "Slow and healthy" : k === "gain" ? "Healthy mass" : "Same weight, better body")}</small></button>`).join("")}</div></div>
+    ${d.dir === "lose" || d.dir === "gain" ? `<div class="field"><label for="f-tw">${L(d.dir === "lose" ? "🎯 لأي وزن بدّك تنزلي؟ (كغ)" : "🎯 لأي وزن بدّك توصلي؟ (كغ)", "🎯 Your goal weight (kg)")}</label><input id="f-tw" class="num" type="number" inputmode="decimal" min="30" max="250" value="${d.targetW || ""}" placeholder="${d.dir === "lose" ? Math.round((d.weight || 60) - 5) : Math.round((d.weight || 60) + 4)}">${goalEta(d) ? `<span class="note">${L(`${goalEta(d).d} كغ، يعني حوالي ${goalEta(d).weeks} أسبوع بطريقة صحّية.`, `${goalEta(d).d} kg, about ${goalEta(d).weeks} weeks at a healthy pace.`)}</span>` : ""}</div>` : ""}
     <div class="field"><span class="lbl">${L("٢. وشو كمان؟", "2. And what else?")} <span class="muted small">${L("(فيكِ تختاري أكتر من وحدة)", "(pick one or more)")}</span></span>
       <div class="chips">${AIMS.map(([k, ar, en]) => { const off = d.dir === "gain" && k === "fat"; return `<button type="button" class="chip" data-faim="${k}" aria-pressed="${(d.aims || []).includes(k)}" ${off ? "disabled" : ""}>${L(ar, en)}</button>`; }).join("")}</div>
       ${d.dir === "gain" ? `<span class="note">${L("«خسارة دهون» ما بتمشي مع زيادة الوزن، فما فيكِ تختاريها هون.", "“Lose fat” doesn't fit with gaining weight, so it's off.")}</span>` : ""}
@@ -3953,6 +3962,22 @@ const kcalGoal = () => {
   const base = h >= 130 ? (10 * w + 6.25 * h - 5 * a - 161) * (n <= 2 ? 1.375 : n <= 4 ? 1.465 : 1.55) : w * 31;
   return Math.round(base * (dir === "lose" ? 0.85 : dir === "gain" ? 1.1 : 1) / 50) * 50;
 };
+// الحصّة اليومية: سعرات حسب هدفك، بروتين حسب الوزن والهدف، دهون ~٢٧٪ من السعرات، والباقي نشويات
+function macros(p0 = profile) {
+  const kcal = kcalGoal(), pr = proteinGoal(), fat = Math.round(kcal * 0.27 / 9), carb = Math.max(80, Math.round((kcal - pr * 4 - fat * 9) / 4));
+  return { kcal, p: pr, c: carb, f: fat };
+}
+// كم أسبوع تقريباً للوصول للوزن الهدف (نزول صحّي ~٠٫٥ كغ، زيادة ~٠٫٢٥ كغ بالأسبوع)
+function goalEta(p = profile) {
+  const tw = +p.targetW, w = +p.weight; if (!tw || !w || p.dir === "keep" || !p.dir) return null;
+  const d = Math.abs(w - tw), rate = p.dir === "lose" ? 0.5 : 0.25;
+  return { tw, d: Math.round(d * 10) / 10, weeks: Math.max(1, Math.round(d / rate)) };
+}
+function macroCard() {
+  const m = macros(), g = goalEta();
+  return `<section class="macro-card"><div class="mc-h"><b>🍽️ ${L("حصّتك باليوم", "Your daily targets")}</b>${g ? `<small>🎯 ${profile.weight} ← ${g.tw} ${L("كغ", "kg")} · ${L(`حوالي ${g.weeks} أسبوع`, `about ${g.weeks} weeks`)}</small>` : (profile.dir === "lose" || profile.dir === "gain") ? `<button type="button" class="linkbtn mc-set" data-me-edit="1">🎯 ${L("حطّي وزنك الهدف", "Set your goal weight")}</button>` : `<small>${L("هدف: ثبات الوزن", "Goal: maintain")}</small>`}</div>
+    <div class="mc-grid"><div class="m1"><em>🔥</em><b>${m.kcal}</b><span>${L("سعرة", "kcal")}</span></div><div class="m2"><em>🥚</em><b>${m.p}<small>${L("غ", "g")}</small></b><span>${L("بروتين", "Protein")}</span></div><div class="m3"><em>🍞</em><b>${m.c}<small>${L("غ", "g")}</small></b><span>${L("نشويات", "Carbs")}</span></div><div class="m4"><em>🥑</em><b>${m.f}<small>${L("غ", "g")}</small></b><span>${L("دهون", "Fat")}</span></div></div></section>`;
+}
 function dayTotals(d) { const fd = food[d] || {}, ms = fd.meals || []; return { p: fd.p || 0, c: ms.reduce((a, m) => a + (m.c || 0), 0), f: ms.reduce((a, m) => a + (m.f || 0), 0), k: ms.reduce((a, m) => a + (m.k || 0), 0) }; }
 // آخر الأكلات اللي سجّلتيها (لتسجليها بكبسة)
 function recentFoods() {
@@ -4121,7 +4146,7 @@ function renderProgress() {
   const now = weekStats(0), prev = weekStats(-1), goal = profile.days.length, total = totalDone(), streak = streakWeeks();
   const diff = now.ex - prev.ex;
   let html = `<header style="display:flex;flex-direction:column;gap:4px"><span class="eyebrow">${L("شوفي قدّيش وصلتي", "See how far you've come")}</span><h1>${L("تقدّمي", "Progress")}</h1></header>`;
-  html += reportCard() + calendarCard() + badgesBlock() + bodyBlock();
+  html += macroCard() + reportCard() + calendarCard() + badgesBlock() + bodyBlock();
   if (!total && !Object.keys(log).length && !Object.keys(acts).length && !hist.length) {
     return html + `<div class="rest"><h2>${L("بعد ما في تمارين مسجّلة", "Nothing logged yet")}</h2><p class="muted">${L("علّمي ✓ عالتمارين اللي بتخلّصيها بـ«اليوم» وسجّلي أوزانك، وهون رح تشوفي تقدّمك أسبوع بأسبوع.", "Mark ✓ the exercises you finish in “Today” and log your weights. Your weekly progress will show up here.")}</p><button class="save" data-tab="plan" style="margin-top:6px">${L("روحي عالبرنامج", "Go to my plan")}</button></div>`;
   }
@@ -5964,6 +5989,7 @@ if (e.target.id === "a-email") { auth.email = e.target.value; return; }
   if (e.target.id === "f-age") draft.age = +e.target.value;
   if (e.target.id === "f-weight") draft.weight = +e.target.value;
   if (e.target.id === "f-height") draft.height = +e.target.value || 0;
+  if (e.target.id === "f-tw") draft.targetW = +e.target.value || 0;
 });
 document.addEventListener("change", (e) => {
   if (e.target.dataset && e.target.dataset.photo && e.target.files && e.target.files[0]) addPhoto(e.target.files[0]).catch(() => {}); });
@@ -5975,6 +6001,9 @@ document.addEventListener("submit", (e) => {
   const bad = !(draft.age >= 12 && draft.age <= 90) ? L("اكتبي عمر بين ١٢ و٩٠.", "Enter an age between 12 and 90.")
     : !(draft.weight >= 30 && draft.weight <= 250) ? L("اكتبي وزن بين ٣٠ و٢٥٠ كغ.", "Enter a weight between 30 and 250 kg.")
     : draft.height && !(draft.height >= 130 && draft.height <= 210) ? L("اكتبي طول بين ١٣٠ و٢١٠ سم.", "Enter a height between 130 and 210 cm.")
+    : (draft.dir === "lose" || draft.dir === "gain") && !(draft.targetW >= 30 && draft.targetW <= 250) ? L("اكتبي الوزن الهدف (لوين بدّك توصلي).", "Enter your goal weight.")
+    : draft.dir === "lose" && draft.targetW >= draft.weight ? L("الوزن الهدف لازم يكون أقل من وزنك هلّق.", "Goal weight must be below your current weight.")
+    : draft.dir === "gain" && draft.targetW <= draft.weight ? L("الوزن الهدف لازم يكون أكتر من وزنك هلّق.", "Goal weight must be above your current weight.")
     : !draft.days.length ? L("اختاري يوم تمرين واحد عالأقل.", "Pick at least one training day.") : "";
   if (bad) { err.textContent = bad; err.hidden = false; return; }
   fixGoal(draft);
