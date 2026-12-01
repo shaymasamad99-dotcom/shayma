@@ -3076,6 +3076,17 @@ function carryMissed() {
   slots.forEach((d, n) => { if (n < queue.length) wk.assign[d] = queue[n]; });
   saveWk(); return true;
 }
+// إذا عملتي نوع تمرين غير المكتوب بهاليوم (مثلاً سفلي بمحل علوي)، منبدّلهن بالجدول: اليوم بيصير اللي عملتيه، والتاني بينتقل لمحلّو
+function fixDoneType() {
+  if (!wk || !Array.isArray(wk.assign)) return false; let ch = false;
+  for (let i = 0; i <= todayIdx; i++) {
+    const k = wk.assign[i]; if (k == null) continue; const ht = histType(i); if (!ht || ht === "full" || typeOfK(k) === ht || typeOfK(k) === "full") continue;
+    let j = -1;
+    for (let x = 0; x < 7; x++) if (x !== i && wk.assign[x] != null && typeOfK(wk.assign[x]) === ht && !trainedOn(ymd(dateOfDay(x)))) { j = x; if (x > i) break; }
+    if (j >= 0) { wk.assign[i] = wk.assign[j]; wk.assign[j] = k; ch = true; }
+  }
+  if (ch) saveWk(); return ch;
+}
 const hadWorkout = (i) => hist.some(h => h.d === ymd(dateOfDay(i)) && h.rows && h.rows.length && h.full !== false);   // تمرين مكتمل بس
 function dayStatus(i) {
   const day = buildDay(i);
@@ -3813,6 +3824,7 @@ const _scrollTo = window.scrollTo.bind(window); window.scrollTo = (...a) => { if
 function render() { try { renderInner(); } catch (err) { console.error(err); showFixBar(); } }
 function renderInner() {
   try { if (carryMissed() && !planMsg) planMsg = L("📅 التمرين اللي ما عملتيه انتقل لليوم، واليوم اللي فات صار يوم راحة.", "📅 The workout you missed moved to today; the missed day is now a rest day."); } catch (e) {}
+  try { fixDoneType(); } catch {}
   gender = "f";                       // التطبيق للبنات بس
   hideTip();
   if (typeof renderSheet === "function" && sheet) setTimeout(renderSheet, 0);
