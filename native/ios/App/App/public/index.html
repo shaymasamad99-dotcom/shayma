@@ -5665,7 +5665,31 @@ const VNEW = new Set(["legraise", "m-cablecrunch", "bicycle", "rev-crunch", "db-
 // فيديوهات حركتها غلط: مخبّاية لحد ما ينعمل فيديو جديد مظبوط (بتطلع صورة العضلة والخطوات المكتوبة)
 const FIXV = new Set(["m-kickback", "m-preacher", "bench-dips", "db-reardelt", "m-captain", "m-abcrunch"]);
 // فيديو حقيقي (لينك) لكل تمرين: بيطلع زر تحت الصورة
-const VLINK = { "db-sumo": "https://vt.tiktok.com/ZSssWr1nD/" };
+const VLINK = {
+  "db-sumo": "https://vt.tiktok.com/ZSssWr1nD/",
+  "db-row": "https://www.tiktok.com/@arielyu.fit/video/7353403580948303147",
+  "m-pulldown": "https://www.tiktok.com/@arielyu.fit/video/7398669505934839086",
+  "m-cablerow": "https://www.tiktok.com/@arielyu.fit/video/7428598602936814894",
+  "m-straightarm": "https://www.tiktok.com/@arielyu.fit/video/7521474283156147511",
+  "db-shpress": "https://www.tiktok.com/@arielyu.fit/video/7347468640997952810",
+  "db-lateral": "https://www.tiktok.com/@arielyu.fit/video/7539930221730991374",
+  "m-cablelateral": "https://www.tiktok.com/@arielyu.fit/video/7327821588663979307",
+  "m-facepull": "https://www.tiktok.com/@arielyu.fit/video/7412775556627909930",
+  "pushup": "https://www.tiktok.com/@arielyu.fit/video/7434932464675589418",
+  "m-preacher": "https://www.tiktok.com/@arielyu.fit/video/7491687039729995054",
+  "m-pushdown": "https://www.tiktok.com/@arielyu.fit/video/7381237013434961194",
+  "m-overheadext": "https://www.tiktok.com/@arielyu.fit/video/7454968363991813422",
+  "db-hipthrust": "https://www.tiktok.com/@arielyu.fit/video/7483904448448777518",
+  "m-hipthrust": "https://www.tiktok.com/@arielyu.fit/video/7394216116274400554",
+  "db-rdl": "https://www.tiktok.com/@arielyu.fit/video/7513299605396933934",
+  "db-bulgarian": "https://www.tiktok.com/@arielyu.fit/video/7354513685215235371",
+  "m-legpress": "https://www.tiktok.com/@arielyu.fit/video/7474641943750806830",
+  "m-hack": "https://www.tiktok.com/@arielyu.fit/video/7508487092670958891",
+  "db-stepup": "https://www.tiktok.com/@arielyu.fit/video/7558123336362954039",
+  "m-kickback": "https://www.tiktok.com/@arielyu.fit/video/7453493791564107051",
+  "donkey-kick": "https://www.tiktok.com/@arielyu.fit/video/7557757929491844407",
+  "m-cablecrunch": "https://www.tiktok.com/@arielyu.fit/video/7487972259735391530"
+};
 const vlinkBtn = (ex) => ex && VLINK[ex.id] && gender !== "m" ? `<a class="vlink" href="${VLINK[ex.id]}" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> ${L("شوفي فيديو التمرين", "Watch the exercise video")}</a>` : "";
 const cvidOf = (id) => gender !== "m" && !FIXV.has(id) && CVID.has(id) ? `${VNEW.has(CVA[id] || id) ? "" : MEDIA}v/c-${CVA[id] || id}` : null;
 const cvidTag = (id, cls = "") => `<video class="clip art-vid ${cls}" data-vid="${id}" src="${cvidOf(id)}.mp4" poster="${cvidOf(id)}.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>`;
