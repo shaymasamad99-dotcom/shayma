@@ -3069,7 +3069,10 @@ function carryMissed() {
   if (!missed.length) { saveWk(); return false; }
   const slots = [], fut = [];
   for (let i = t; i < 7; i++) if (wk.assign[i] != null && !trainedOn(ymd(dateOfDay(i)))) { slots.push(i); fut.push(wk.assign[i]); wk.assign[i] = null; }
-  const queue = [...missed, ...fut];
+  let queue = [...missed, ...fut];
+  { const out = []; let prev = typeof lastDoneType === "function" ? lastDoneType() : null; const pool = queue.slice();      // منرتّبهن ليتناوبوا (علوي/سفلي) بعد آخر تمرين
+    while (pool.length) { let i = pool.findIndex(k => typeOfK(k) !== prev || typeOfK(k) === "full"); if (i < 0) i = 0; const k = pool.splice(i, 1)[0]; out.push(k); prev = typeOfK(k); }
+    queue = out; }
   if (!slots.includes(t) && !isSwimDay(t) && !trainedOn(ymd(TODAY)) && wk.assign[t] == null) slots.push(t);
   for (let i = t + 1; i < 7 && slots.length < queue.length; i++) if (!slots.includes(i) && !isSwimDay(i) && wk.assign[i] == null && !trainedOn(ymd(dateOfDay(i)))) slots.push(i);
   slots.sort((a, b) => a - b);
@@ -3085,7 +3088,25 @@ function fixDoneType() {
     for (let x = 0; x < 7; x++) if (x !== i && wk.assign[x] != null && typeOfK(wk.assign[x]) === ht && !trainedOn(ymd(dateOfDay(x)))) { j = x; if (x > i) break; }
     if (j >= 0) { wk.assign[i] = wk.assign[j]; wk.assign[j] = k; ch = true; }
   }
+  // ما منعيد نفس النوع ورا بعض: إذا آخر تمرين عملتيه علوي، اليوم بيكون سفلي (والعكس)
+  const t = todayIdx, kt = wk.assign[t];
+  if (kt != null && !trainedOn(ymd(TODAY))) {
+    const last = lastDoneType(), tt = typeOfK(kt);
+    if (last && last !== "full" && tt === last) {
+      const want = last === "upper" ? "lower" : "upper";
+      let j = -1; for (let x = t + 1; x < 7; x++) if (wk.assign[x] != null && typeOfK(wk.assign[x]) === want && !trainedOn(ymd(dateOfDay(x)))) { j = x; break; }
+      if (j >= 0) { wk.assign[t] = wk.assign[j]; wk.assign[j] = kt; ch = true; }
+      else { const sp = splitFor(gymDays().length), ks = sp.map((ty, k) => k).filter(k => sp[k] === want), k2 = ks.find(k => !wk.assign.includes(k)) ?? ks[0]; if (k2 != null) { wk.assign[t] = k2; ch = true; } }
+    }
+  }
   if (ch) saveWk(); return ch;
+}
+// نوع آخر تمرين عملتيه قبل اليوم (من السجل)
+function lastDoneType() {
+  const td = ymd(TODAY), h = hist.filter(x => x.d < td && x.rows && x.rows.length && x.full !== false).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0)[0];
+  if (!h) return null; const ms = new Set(); hist.filter(x => x.d === h.d).forEach(x => (x.rows || []).forEach(r => { const ex = anyEx(r.id); if (ex) ms.add(ex.m); }));
+  const lo = ["glutes", "quads", "hamstrings", "calves"].some(m => ms.has(m)), up = ["chest", "back", "shoulders", "biceps", "triceps"].some(m => ms.has(m));
+  return lo && up ? "full" : lo ? "lower" : up ? "upper" : null;
 }
 const hadWorkout = (i) => hist.some(h => h.d === ymd(dateOfDay(i)) && h.rows && h.rows.length && h.full !== false);   // تمرين مكتمل بس
 function dayStatus(i) {
