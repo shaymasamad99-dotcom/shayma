@@ -527,6 +527,9 @@ button.cal-d { border: 0; padding: 0; font: inherit; cursor: pointer; }
   font-family: var(--display); font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .22); }
 .start small { font-family: var(--body); font-size: .82rem; font-weight: 500; opacity: .85; }
 .start.soft { background: var(--soft); color: var(--accent); }
+.vlink { display: inline-flex; align-items: center; gap: 8px; align-self: center; margin: 2px auto 0; padding: 9px 18px; border-radius: 999px; background: var(--soft); color: var(--accent); font-weight: 700; font-size: .92rem; text-decoration: none; border: 1px solid rgb(224 122 144 / .35); }
+.vlink span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: .6rem; }
+.sh .vlink { display: flex; width: fit-content; margin: 10px auto 0; }
 .start.done-cta { position: relative; overflow: hidden; justify-content: flex-start; gap: 12px; min-height: 64px; padding: 8px 10px; color: #fff;
   background: linear-gradient(115deg, #F4A6B8 0%, #E07A90 50%, #C89BD8 100%); box-shadow: 0 10px 28px rgb(224 122 144 / .45), inset 0 1px 0 rgb(255 255 255 / .4); }
 .done-cta .dc-ic { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; background: rgb(255 255 255 / .28); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .5); animation: dcPop 2.4s ease-in-out infinite; }
@@ -4880,7 +4883,7 @@ function renderPlayInner() {
         ${plCtrl("hold")}`;
     } else {
       body = `<div class="pl-main">
-          ${demoCircle(ex, "big")}
+          ${demoCircle(ex, "big")}${vlinkBtn(ex)}
           <div class="pl-head">
             <h2 class="pl-name">${esc(exN(ex))}</h2>
             ${mv ? `<span class="pl-pill">${kindTxt}${n > 1 ? L(` · الجهة ${ses.set} من ${n}`, ` · side ${ses.set} of ${n}`) : ""}</span>` : setDots(n, ses.set - 1)}
@@ -5661,6 +5664,9 @@ const MEDIA = /(^|\.)shushy-fit\.pages\.dev$/.test(location.hostname) ? "https:/
 const VNEW = new Set(["legraise", "m-cablecrunch", "bicycle", "rev-crunch", "db-woodchop", "m-abcrunch", "m-pushdown", "m-abduction", "band-walk", "db-sumo", "m-hipthrust", "m-cableabd", "db-curtsy", "db-hipthrust", "s-biceps", "db-bench", "m-facepull-seat", "m-facepull", "m-straightarm"]);   // فيديوهات تجدّدت: بتنزل مع الموقع نفسو
 // فيديوهات حركتها غلط: مخبّاية لحد ما ينعمل فيديو جديد مظبوط (بتطلع صورة العضلة والخطوات المكتوبة)
 const FIXV = new Set(["m-kickback", "m-preacher", "bench-dips", "db-reardelt", "m-captain", "m-abcrunch"]);
+// فيديو حقيقي (لينك) لكل تمرين: بيطلع زر تحت الصورة
+const VLINK = { "db-sumo": "https://vt.tiktok.com/ZSssWr1nD/" };
+const vlinkBtn = (ex) => ex && VLINK[ex.id] && gender !== "m" ? `<a class="vlink" href="${VLINK[ex.id]}" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> ${L("شوفي فيديو التمرين", "Watch the exercise video")}</a>` : "";
 const cvidOf = (id) => gender !== "m" && !FIXV.has(id) && CVID.has(id) ? `${VNEW.has(CVA[id] || id) ? "" : MEDIA}v/c-${CVA[id] || id}` : null;
 const cvidTag = (id, cls = "") => `<video class="clip art-vid ${cls}" data-vid="${id}" src="${cvidOf(id)}.mp4" poster="${cvidOf(id)}.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>`;
 const artOf = (id) => gender !== "m" && !FIXV.has(id) && ART[id] ? `a/${ART[id]}` : null;
@@ -5778,7 +5784,7 @@ function renderSheet() {
   $sheet.dir = lang === "en" ? "ltr" : "rtl"; $sheet.lang = lang; $sheet.setAttribute("aria-label", exN(d.ex));
   const mediaKey = `${d.ex.id}|${vidOpen === d.ex.id}|${lang}|${gender}|${howOpen === d.ex.id ? "h" : ""}`;
   if ($sheet.hidden || $sheet.dataset.media !== mediaKey) {
-    $sheet.innerHTML = `<div class="sh"><button class="sh-x" data-sh-close="1" aria-label="${L("سكّري", "Close")}">✕</button><div class="sh-media">${sheetMedia(d.ex)}</div><div class="sh-body">${sheetBody(d)}</div></div>`;
+    $sheet.innerHTML = `<div class="sh"><button class="sh-x" data-sh-close="1" aria-label="${L("سكّري", "Close")}">✕</button><div class="sh-media">${sheetMedia(d.ex)}</div>${vlinkBtn(d.ex)}<div class="sh-body">${sheetBody(d)}</div></div>`;
     $sheet.dataset.media = mediaKey;
   } else {
     $sheet.querySelector(".sh-body").innerHTML = sheetBody(d);
