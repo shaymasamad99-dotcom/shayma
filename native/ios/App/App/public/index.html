@@ -520,7 +520,7 @@ button.cal-d { border: 0; padding: 0; font: inherit; cursor: pointer; }
 .tc-rmx { align-self: center; margin: 2px 0 0; padding: 6px 12px; border: 0; background: none; color: #F7B6D3; font-size: .82rem; text-decoration: underline; cursor: pointer; }
 .more-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; font-size: .95rem; }
 .more-btn i { font-style: normal; color: var(--accent); }
-.startbar { position: fixed; left: 0; right: 0; z-index: 4; bottom: var(--tabh, 80px); display: flex; justify-content: center;
+.startbar { position: fixed; left: 0; right: 0; z-index: 4; transform: translateZ(0); bottom: var(--tabh, 80px); display: flex; justify-content: center;
   padding: 14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
   background: linear-gradient(to top, var(--bg) 55%, transparent); pointer-events: none; }
 .start { pointer-events: auto; width: 100%; max-width: 528px; min-height: 56px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
@@ -1182,7 +1182,7 @@ form { display: flex; flex-direction: column; gap: 18px; }
 .note { font-size: .8rem; color: var(--muted); }
 
 .tabs {
-  position: fixed; z-index: 5; left: 50%; transform: translateX(-50%);
+  position: fixed; z-index: 5; left: 50%; transform: translateX(-50%) translateZ(0); -webkit-transform: translateX(-50%) translateZ(0);
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   width: calc(100% - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); max-width: 528px;
   background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
@@ -3294,6 +3294,11 @@ document.addEventListener("change", (e) => {
   if (d.suppT !== undefined) { const x = supps.list[+d.suppT]; if (x) { x.t = t.value || "09:00"; saveSupps(); } return; }
   if (d.suppMag !== undefined) { supps.mag = t.checked; saveSupps(); render(); }
 });
+// الآيفون: بعد ما يسكّر الكيبورد أو يتغيّر الشاشة، الشرايط الثابتة أوقات بتعلق بنص الصفحة. منرجّعها لمحلّها
+(() => { const fix = () => { const y = window.scrollY; requestAnimationFrame(() => { window.scrollTo(window.scrollX, y); document.querySelectorAll(".tabs, .startbar").forEach(el => { el.style.display = "none"; void el.offsetHeight; el.style.display = ""; }); }); };
+  document.addEventListener("focusout", (e) => { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) setTimeout(fix, 60); });
+  try { window.visualViewport && window.visualViewport.addEventListener("resize", () => setTimeout(fix, 60)); } catch {}
+  window.addEventListener("orientationchange", () => setTimeout(fix, 300)); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(fix, 60); }); })();
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-supp-take],[data-supp-add],[data-supp-addc],[data-supp-rm],[data-supp-ics]"); if (!b) return;
   const d = b.dataset;
@@ -3863,7 +3868,7 @@ function renderInner() {
   document.body.classList.toggle("has-start", !!$app.querySelector(".startbar"));
   const selCard = $app.querySelector("#days .rcard.sel");
   if (selCard) { const c = selCard.parentElement; c.scrollLeft += selCard.getBoundingClientRect().left - c.getBoundingClientRect().left - (c.clientWidth - selCard.offsetWidth) / 2; }
-  document.documentElement.style.setProperty("--tabh", (window.innerHeight - document.querySelector(".tabs").getBoundingClientRect().top + 2) + "px");
+  { const tb = document.querySelector(".tabs"); if (tb && tb.offsetHeight) document.documentElement.style.setProperty("--tabh", `calc(${tb.offsetHeight + 12}px + env(safe-area-inset-bottom, 0px))`); }      // من طول الشريط نفسو، مش من مكانو (الآيفون أوقات بيغلط بالمكان)
 }
 
 /* ===================== صفحة التقدّم ===================== */
