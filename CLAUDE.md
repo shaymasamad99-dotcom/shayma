@@ -57,3 +57,4 @@ Playwright is pre-installed. Open `file:///home/user/shayma/index.html`, then in
 
 ## Batching (her usage limit runs out fast)
 Process everything she sends in one go: one commit, one PR, one artifact publish and one short Arabic summary per batch, not per exercise.
+- Real-video links: `VLINK` (id → URL, e.g. TikTok) shows a "▶ شوفي فيديو التمرين" button under the picture in the player and the exercise sheet. She will send links one by one; add them to `VLINK`.
